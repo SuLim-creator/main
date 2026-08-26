@@ -147,6 +147,26 @@
   }
   .note b { color: var(--ink-dim); display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: .1em; }
   .foot { text-align: center; font-size: 11px; color: var(--ink-faint); margin-top: 20px; line-height: 1.7; }
+
+  /* AI 심층 분석 */
+  .ai-tag {
+    display: inline-block; font-size: 10px; font-weight: 700; letter-spacing: .05em;
+    color: var(--su); border: 1px solid var(--su); border-radius: 5px;
+    padding: 1px 6px; margin-left: 6px; vertical-align: 2px;
+  }
+  .ai-desc { font-size: 12.5px; color: var(--ink-dim); line-height: 1.65; margin: 0 0 14px; }
+  .ai-text { font-size: 13.5px; line-height: 1.75; color: var(--ink); white-space: pre-wrap; margin: 0; }
+  .ai-meta { font-size: 11px; color: var(--ink-faint); margin-top: 12px; }
+  .ai-link {
+    background: none; border: none; color: var(--ink-faint); font-size: 11.5px;
+    text-decoration: underline; cursor: pointer; font-family: inherit; padding: 0; margin-top: 12px;
+  }
+  .spin {
+    display: inline-block; width: 14px; height: 14px; border-radius: 50%;
+    border: 2px solid var(--line); border-top-color: var(--su);
+    animation: spin .7s linear infinite; vertical-align: -2px; margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
 </style>
 
 <script>
@@ -370,6 +390,51 @@
     4: '충분히 검토하지 않고 움직이는 경향이 있습니다. 진입 전 최소한의 확인 절차를 만들어 두세요.'
   };
 
+  /* ===================== AI 심층 분석 (claude.ai 구독 이용) ===================== */
+  var ai = { copied: false, copyFail: false };
+
+  function buildClaudePrompt(s, a, P) {
+    var lines = [];
+    lines.push('아래는 사주 명리학 기반 "투자 기질 분석" 결과입니다. 사주가 미래를 예측한다고 전제하지 말고, ' +
+      '이 수치 조합을 근거로 저에게 실제로 도움이 되는 개인화된 심층 분석과, 오늘부터 매매일지에 바로 적용할 수 있는 ' +
+      '구체적인 행동 규칙 2~3가지를 알려주세요. 이미 화면에 나온 정형화된 설명은 반복하지 말고, 존중하는 어투로, ' +
+      '단정적 점술 표현("반드시 ~할 것이다") 없이 "~하는 경향이 있을 수 있다" 식으로 절제해서 작성해주세요.');
+    lines.push('');
+    lines.push('[사주 원국]');
+    lines.push('년주 ' + GAN[s.year.g] + JI[s.year.j] + ' / 월주 ' + GAN[s.month.g] + JI[s.month.j] +
+      ' / 일주 ' + GAN[s.day.g] + JI[s.day.j] + ' / 시주 ' + GAN[s.hour.g] + JI[s.hour.j]);
+    lines.push('일간(본인): ' + GAN[s.day.g] + ' — ' + EL_NAME[GAN_EL[s.day.g]] + '(오)행');
+    lines.push('');
+    lines.push('[오행 분포]');
+    lines.push(EL_NAME.map(function (n, i) { return n + ':' + a.el[i]; }).join(' / '));
+    lines.push('');
+    lines.push('[십성(기질) 분포]');
+    lines.push(CAT_NAME.map(function (n, i) { return n + ':' + a.cat[i] + '%'; }).join(' / '));
+    lines.push('가장 강한 기질: ' + CAT_NAME[a.top] + ' (룰 기반 분석상 "' + P.name + '" 유형)');
+    lines.push('가장 약한 기질: ' + CAT_NAME[a.low]);
+    return lines.join('\n');
+  }
+
+  function copyPrompt() {
+    if (!result) return;
+    var s = result.saju, a = result.an, P = PROFILE[a.top];
+    var text = buildClaudePrompt(s, a, P);
+    ai.copyFail = false;
+    function done(ok) { ai.copied = ok; ai.copyFail = !ok; render(); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
+    } else {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        done(ok);
+      } catch (e) { done(false); }
+    }
+  }
+
   /* ===================== 렌더 ===================== */
   var form = { y: '', m: '', d: '', h: '', mi: '', sex: 'm', tst: false };
   var result = null, err = '';
@@ -387,6 +452,25 @@
         '<div class="kr">' + GAN[p.g] + JI[p.j] + '</div>' +
         '<div class="god">' + god + '</div>' +
       '</div></div>';
+  }
+
+  function aiCardHtml() {
+    var h = '<div class="card"><h2>AI 심층 분석<span class="ai-tag">claude.ai 구독 이용</span></h2>';
+    h += '<p class="ai-desc">가지고 계신 claude.ai 구독으로 더 깊은 분석을 받을 수 있습니다. ' +
+      '별도 API 결제 없이, 아래 버튼으로 질문을 복사해서 claude.ai 채팅창에 붙여넣기만 하면 됩니다.</p>';
+    h += '<button class="go" id="ai-copy">① 질문 복사하기</button>';
+    h += '<button class="ghost" id="ai-open">② Claude.ai 새 창에서 열기</button>';
+    if (ai.copied) h += '<p class="ai-meta" style="color:var(--mok)">복사됐습니다. Claude.ai 채팅창에 붙여넣기(Ctrl/Cmd+V) 하세요.</p>';
+    if (ai.copyFail) h += '<p class="ai-meta" style="color:var(--hwa)">복사에 실패했습니다. 아래 내용을 직접 선택해서 복사해주세요.</p>';
+    if (ai.copyFail && result) {
+      var s = result.saju, a = result.an, P = PROFILE[a.top];
+      h += '<p class="ai-text" style="user-select:text;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:8px">' +
+        esc(buildClaudePrompt(s, a, P)) + '</p>';
+    }
+    h += '<p class="ai-meta">이 페이지는 대화 내용을 저장하거나 어디로도 전송하지 않습니다. 복사만 할 뿐, ' +
+      '실제 대화는 여러분의 claude.ai 구독 안에서 이루어집니다.</p>';
+    h += '</div>';
+    return h;
   }
 
   function render() {
@@ -487,6 +571,8 @@
       '규칙이 실제로 수익에 영향을 주는지 몇 달 안에 데이터로 확인됩니다.</p>';
     h += '</div>';
 
+    h += aiCardHtml();
+
     h += '<div class="note"><b>반드시 읽어주세요</b>' +
       '이 결과는 시세 예측이 아니며, 수익을 보장하거나 특정 매매를 권하지 않습니다. ' +
       '명리학은 과학적으로 검증된 체계가 아니고, 같은 사주라도 해석은 갈립니다. ' +
@@ -532,6 +618,11 @@
 
     var back = g('i-back');
     if (back) back.onclick = function () { result = null; err = ''; render(); window.scrollTo(0, 0); };
+
+    var aiCopy = g('ai-copy');
+    if (aiCopy) aiCopy.onclick = function () { copyPrompt(); };
+    var aiOpen = g('ai-open');
+    if (aiOpen) aiOpen.onclick = function () { window.open('https://claude.ai/new', '_blank', 'noopener'); };
   }
 
   render();
