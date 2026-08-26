@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#16161a">
+<title>투자 기질 사주 분석</title>
+</head>
+<body>
+<div id="app"><div class="boot">준비 중…</div></div>
+
+<style>
+  :root {
+    --bg: #16161a;
+    --panel: #1e1e24;
+    --panel-2: #26262e;
+    --line: #32323c;
+    --ink: #e4e2e6;
+    --ink-dim: #918e9a;
+    --ink-faint: #66636e;
+    --mok: #52a086;
+    --hwa: #c86b5e;
+    --to:  #c9a24a;
+    --geum: #a9aeb6;
+    --su:  #5b82b8;
+    --gold: #c9a24a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); }
+  body {
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  #app { max-width: 560px; margin: 0 auto; padding: 24px 16px 48px; }
+  .boot { color: var(--ink-dim); text-align: center; padding: 60px 0; }
+  .han {
+    font-family: "Apple SD Gothic Neo", "Noto Serif KR", "Nanum Myeongjo", "Batang", serif;
+    font-weight: 500;
+  }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header.top { text-align: center; margin-bottom: 26px; }
+  header.top .mark {
+    font-size: 11px; letter-spacing: .28em; color: var(--gold);
+    text-transform: uppercase; font-weight: 700; margin-bottom: 10px;
+  }
+  header.top h1 {
+    font-size: 22px; font-weight: 650; margin: 0 0 8px; letter-spacing: -.02em;
+  }
+  header.top p { font-size: 13px; color: var(--ink-dim); margin: 0; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--line);
+    border-radius: 14px; padding: 18px 16px; margin-bottom: 12px;
+  }
+  h2 {
+    font-size: 13px; font-weight: 700; letter-spacing: .1em;
+    color: var(--ink-faint); margin: 0 0 14px; text-transform: uppercase;
+  }
+
+  label { display: block; font-size: 11.5px; color: var(--ink-faint); letter-spacing: .05em; margin-bottom: 6px; }
+  .field { margin-bottom: 12px; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+  input, select {
+    width: 100%; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 9px; color: var(--ink); padding: 11px 12px;
+    font-size: 16px; font-family: inherit; -webkit-appearance: none; appearance: none;
+  }
+  select {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%23918e9a'/></svg>");
+    background-repeat: no-repeat; background-position: right 12px center;
+    padding-right: 30px;
+  }
+  input:focus, select:focus { outline: 2px solid var(--gold); outline-offset: 1px; border-color: transparent; }
+
+  .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .seg button {
+    background: var(--bg); border: 1px solid var(--line); color: var(--ink-dim);
+    border-radius: 9px; padding: 11px; font-size: 15px; font-weight: 600;
+    font-family: inherit; cursor: pointer;
+  }
+  .seg button.on { background: var(--gold); color: #1a1508; border-color: transparent; }
+
+  .go {
+    width: 100%; background: var(--gold); color: #1a1508; border: none;
+    border-radius: 10px; padding: 14px; font-size: 16px; font-weight: 700;
+    font-family: inherit; cursor: pointer; margin-top: 4px;
+  }
+  .go:disabled { opacity: .4; cursor: default; }
+  .ghost {
+    width: 100%; background: transparent; border: 1px solid var(--line);
+    color: var(--ink-dim); border-radius: 10px; padding: 12px;
+    font-size: 14px; font-family: inherit; cursor: pointer; margin-top: 10px;
+  }
+  .err { color: var(--hwa); font-size: 12.5px; margin-top: 10px; }
+
+  /* pillars */
+  .pillars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .pil { text-align: center; }
+  .pil .cap { font-size: 10.5px; color: var(--ink-faint); letter-spacing: .1em; margin-bottom: 8px; }
+  .pil .box {
+    background: var(--bg); border: 1px solid var(--line); border-radius: 10px;
+    padding: 12px 4px;
+  }
+  .pil .ch { font-size: 27px; line-height: 1.25; display: block; }
+  .pil .kr { font-size: 11px; color: var(--ink-dim); margin-top: 3px; }
+  .pil .god { font-size: 10px; color: var(--ink-faint); margin-top: 6px; letter-spacing: .03em; }
+  .pil.self .box { border-color: var(--gold); }
+  .pil.self .cap { color: var(--gold); }
+
+  .m-mok { color: var(--mok); } .m-hwa { color: var(--hwa); }
+  .m-to { color: var(--to); } .m-geum { color: var(--geum); } .m-su { color: var(--su); }
+
+  /* element bars */
+  .el { display: flex; align-items: center; gap: 10px; margin-bottom: 7px; }
+  .el .nm { font-size: 12px; width: 42px; flex: 0 0 42px; }
+  .el .tr { flex: 1; height: 5px; background: var(--panel-2); border-radius: 3px; overflow: hidden; }
+  .el .fl { height: 100%; border-radius: 3px; }
+  .el .vl { font-size: 11.5px; color: var(--ink-faint); width: 30px; text-align: right; }
+
+  /* profile */
+  .lead {
+    font-size: 15px; line-height: 1.7; color: var(--ink); margin: 0 0 4px;
+  }
+  .lead b { color: var(--gold); font-weight: 650; }
+  .trait { border-top: 1px solid var(--line); padding-top: 13px; margin-top: 13px; }
+  .trait h3 { font-size: 13.5px; font-weight: 650; margin: 0 0 5px; }
+  .trait p { font-size: 13px; color: var(--ink-dim); margin: 0; line-height: 1.65; }
+  .trait.risk h3 { color: var(--hwa); }
+
+  .rule { display: flex; gap: 11px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .rule:last-child { border-bottom: none; }
+  .rule .n {
+    flex: 0 0 21px; height: 21px; border-radius: 6px; background: var(--panel-2);
+    color: var(--gold); font-size: 11px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .rule p { margin: 0; font-size: 13.5px; line-height: 1.6; }
+
+  .note {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 15px 16px; font-size: 12px; color: var(--ink-faint); line-height: 1.7;
+  }
+  .note b { color: var(--ink-dim); display: block; margin-bottom: 6px; font-size: 11px; letter-spacing: .1em; }
+  .foot { text-align: center; font-size: 11px; color: var(--ink-faint); margin-top: 20px; line-height: 1.7; }
+</style>
+
+<script>
+(function () {
+  var app = document.getElementById('app');
+
+  /* ===================== 명리 계산 ===================== */
+  var GAN = ['갑','을','병','정','무','기','경','신','임','계'];
+  var GAN_H = ['甲','乙','丙','丁','戊','己','庚','辛','壬','癸'];
+  var JI = ['자','축','인','묘','진','사','오','미','신','유','술','해'];
+  var JI_H = ['子','丑','寅','卯','辰','巳','午','未','申','酉','戌','亥'];
+
+  // 오행: 0목 1화 2토 3금 4수 / 음양: 1양 0음
+  var GAN_EL = [0,0,1,1,2,2,3,3,4,4];
+  var GAN_YY = [1,0,1,0,1,0,1,0,1,0];
+  // 지지 본기(지장간 대표)의 천간 인덱스
+  var JI_MAIN = [9,5,0,1,4,2,3,5,6,7,4,8]; // 자癸 축己 인甲 묘乙 진戊 사丙 오丁 미己 신庚 유辛 술戊 해壬
+  var EL_NAME = ['목','화','토','금','수'];
+  var EL_CLASS = ['m-mok','m-hwa','m-to','m-geum','m-su'];
+  var EL_VAR = ['--mok','--hwa','--to','--geum','--su'];
+
+  function mod(a, n) { return ((a % n) + n) % n; }
+  var RAD = Math.PI / 180;
+
+  function jdFromUTC(y, m, d, h, mi) {
+    var a = Math.floor((14 - m) / 12);
+    var y2 = y + 4800 - a, m2 = m + 12 * a - 3;
+    var jdn = d + Math.floor((153 * m2 + 2) / 5) + 365 * y2
+            + Math.floor(y2 / 4) - Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+    return jdn - 0.5 + (h + mi / 60) / 24;
+  }
+
+  // 태양 겉보기 황경 (Meeus 저정밀, 오차 ~0.01도)
+  function sunLong(jd) {
+    var T = (jd - 2451545.0) / 36525.0;
+    var L0 = 280.46646 + 36000.76983 * T + 0.0003032 * T * T;
+    var M = 357.52911 + 35999.05029 * T - 0.0001537 * T * T;
+    var Mr = M * RAD;
+    var C = (1.914602 - 0.004817 * T - 0.000014 * T * T) * Math.sin(Mr)
+          + (0.019993 - 0.000101 * T) * Math.sin(2 * Mr)
+          + 0.000289 * Math.sin(3 * Mr);
+    var om = 125.04 - 1934.136 * T;
+    return mod(L0 + C - 0.00569 - 0.00478 * Math.sin(om * RAD), 360);
+  }
+
+  // 황경이 target(도)에 도달하는 JD를 이분탐색
+  function findTerm(jdLo, jdHi, target) {
+    function f(jd) { return mod(sunLong(jd) - target + 180, 360) - 180; }
+    for (var i = 0; i < 60; i++) {
+      var mid = (jdLo + jdHi) / 2;
+      if (f(jdLo) * f(mid) <= 0) jdHi = mid; else jdLo = mid;
+    }
+    return (jdLo + jdHi) / 2;
+  }
+
+  // 절기 기준 월지 인덱스 (인=2 … 축=1)
+  var TERM_LON = [315,345,15,45,75,105,135,165,195,225,255,285];
+  var TERM_JI  = [2,3,4,5,6,7,8,9,10,11,0,1]; // 寅卯辰巳午未申酉戌亥子丑
+
+  function monthBranch(lon) {
+    for (var i = 0; i < 12; i++) {
+      var a = TERM_LON[i], b = TERM_LON[(i + 1) % 12];
+      if (a < b ? (lon >= a && lon < b) : (lon >= a || lon < b)) return TERM_JI[i];
+    }
+    return 2;
+  }
+
+  function calc(y, mo, d, hh, mm, tzOffsetMin) {
+    // 입력은 한국 표준시(KST, UTC+9). tzOffsetMin은 진태양시 보정(분).
+    var totalMin = hh * 60 + mm + tzOffsetMin;
+    var dayShift = Math.floor(totalMin / 1440);
+    totalMin = mod(totalMin, 1440);
+    var H = Math.floor(totalMin / 60), Mi = totalMin % 60;
+
+    var base = new Date(Date.UTC(y, mo - 1, d));
+    base.setUTCDate(base.getUTCDate() + dayShift);
+    var Y = base.getUTCFullYear(), MO = base.getUTCMonth() + 1, D = base.getUTCDate();
+
+    // UT 기준 JD (KST = UT+9)
+    var jdUT = jdFromUTC(Y, MO, D, H - 9, Mi);
+    var lon = sunLong(jdUT);
+
+    // 년주: 입춘(황경 315도) 기준
+    var ipchunThis = findTerm(jdFromUTC(Y, 2, 1, 0, 0), jdFromUTC(Y, 2, 9, 0, 0), 315);
+    var sajuYear = jdUT >= ipchunThis ? Y : Y - 1;
+    var yGan = mod(sajuYear - 4, 10), yJi = mod(sajuYear - 4, 12);
+
+    // 월주: 절기로 월지 결정 → 년간으로 월간 결정 (오호둔)
+    var mJi = monthBranch(lon);
+    var mGan = mod((yGan % 5) * 2 + 2 + mod(mJi - 2, 12), 10);
+
+    // 일주: JDN 기준, 子시(23시)부터 다음 날로 넘김
+    var jdn = Math.floor(jdFromUTC(Y, MO, D, 12, 0) + 0.5);
+    var dIdx = mod(jdn + 49, 60);
+    if (H >= 23) dIdx = mod(dIdx + 1, 60);
+    var dGan = mod(dIdx, 10), dJi = mod(dIdx, 12);
+
+    // 시주: 시지 → 일간으로 시간 결정 (오서둔)
+    var hJi = mod(Math.floor((H + 1) / 2), 12);
+    var hGan = mod((dGan % 5) * 2 + hJi, 10);
+
+    return {
+      year:  { g: yGan, j: yJi },
+      month: { g: mGan, j: mJi },
+      day:   { g: dGan, j: dJi },
+      hour:  { g: hGan, j: hJi },
+      sajuYear: sajuYear
+    };
+  }
+
+  /* ===================== 십성 ===================== */
+  // 0비견 1겁재 2식신 3상관 4편재 5정재 6편관 7정관 8편인 9정인
+  var GOD_NAME = ['비견','겁재','식신','상관','편재','정재','편관','정관','편인','정인'];
+  var CAT_OF = [0,0,1,1,2,2,3,3,4,4]; // 비겁 식상 재성 관성 인성
+  var CAT_NAME = ['비겁','식상','재성','관성','인성'];
+
+  function tenGod(dayGan, gan) {
+    var de = GAN_EL[dayGan], dy = GAN_YY[dayGan];
+    var te = GAN_EL[gan], ty = GAN_YY[gan];
+    var same = dy === ty;
+    if (te === de) return same ? 0 : 1;
+    if (te === (de + 1) % 5) return same ? 2 : 3;   // 내가 생함 → 식상
+    if (te === (de + 2) % 5) return same ? 4 : 5;   // 내가 극함 → 재성
+    if (te === (de + 3) % 5) return same ? 6 : 7;   // 나를 극함 → 관성
+    return same ? 8 : 9;                            // 나를 생함 → 인성
+  }
+
+  function analyze(s) {
+    var dg = s.day.g;
+    var slots = [
+      { g: s.year.g,  w: 1.0 }, { g: s.month.g, w: 1.2 },
+      { g: s.hour.g,  w: 1.0 },
+      { g: JI_MAIN[s.year.j],  w: 1.0 },
+      { g: JI_MAIN[s.month.j], w: 1.8 },
+      { g: JI_MAIN[s.day.j],   w: 1.3 },
+      { g: JI_MAIN[s.hour.j],  w: 1.1 }
+    ];
+    var cat = [0, 0, 0, 0, 0], el = [0, 0, 0, 0, 0], tot = 0;
+    slots.forEach(function (x) {
+      cat[CAT_OF[tenGod(dg, x.g)]] += x.w;
+      tot += x.w;
+    });
+    // 일간 자신도 오행 분포에는 포함
+    [s.year.g, s.month.g, s.day.g, s.hour.g].forEach(function (g) { el[GAN_EL[g]] += 1; });
+    [s.year.j, s.month.j, s.day.j, s.hour.j].forEach(function (j) { el[GAN_EL[JI_MAIN[j]]] += 1; });
+
+    var pct = cat.map(function (v) { return Math.round((v / tot) * 100); });
+    var order = [0, 1, 2, 3, 4].sort(function (a, b) { return pct[b] - pct[a]; });
+    return { cat: pct, el: el, top: order[0], second: order[1], low: order[4] };
+  }
+
+  /* ===================== 기질 해석 ===================== */
+  var PROFILE = {
+    0: {
+      name: '주도형',
+      lead: '스스로 판단하고 밀어붙이는 힘이 강한 유형입니다. 남의 의견보다 자기 확신을 따르는 편이라, 진입 결정이 빠릅니다.',
+      good: { t: '결단이 빠르다', d: '기회를 봤을 때 망설이지 않습니다. 판단 근거가 있을 때는 이 속도가 강점이 됩니다.' },
+      risk: { t: '만회 매매와 과신', d: '손실이 나면 곧바로 되찾으려는 충동이 강하게 올라옵니다. 연승 뒤에는 자기 판단을 과신해 포지션을 키우는 경향이 있어, 계좌가 무너진다면 대개 이 지점입니다.' },
+      rules: [
+        '손실 직후 최소 1시간은 신규 진입 금지',
+        '하루 최대 거래 횟수를 미리 정하고 초과 시 종료',
+        '연승 중에도 포지션 크기는 고정. 늘리지 않는다',
+        '진입 근거를 한 문장으로 쓸 수 없으면 들어가지 않는다'
+      ]
+    },
+    1: {
+      name: '발상형',
+      lead: '아이디어가 계속 떠오르고, 새로운 기회를 남보다 먼저 알아보는 유형입니다. 시장을 읽는 감각이 있습니다.',
+      good: { t: '기회를 잘 찾아낸다', d: '남들이 보지 못한 흐름이나 종목을 먼저 포착하는 편입니다. 관찰력과 응용력이 강점입니다.' },
+      risk: { t: '과잉 거래', d: '보이는 기회가 많다 보니 필요 이상으로 자주 진입합니다. 수수료와 잦은 손절이 누적되면서, 개별 판단은 나쁘지 않은데 계좌만 깎이는 패턴이 나오기 쉽습니다.' },
+      rules: [
+        '관심 종목을 3개 이하로 제한한다',
+        '새 아이디어는 최소 하루 묵힌 뒤 진입 여부를 결정',
+        '주간 거래 횟수 상한을 정하고 기록한다',
+        '한 달에 한 번, 거래 횟수와 수익률의 상관관계를 확인'
+      ]
+    },
+    2: {
+      name: '기회포착형',
+      lead: '돈의 흐름을 읽는 감각이 있고, 실제로 수익을 만들어내는 실행력이 있는 유형입니다.',
+      good: { t: '수익화 능력', d: '기회를 실제 결과로 바꾸는 데 능합니다. 분석에서 멈추지 않고 실행까지 이어지는 것이 강점입니다.' },
+      risk: { t: '지키는 구조가 약하다', d: '버는 능력에 비해 번 것을 묶어두는 장치가 약한 편입니다. 크게 벌었다가 크게 반납하는 사이클이 반복되기 쉽고, 레버리지 상품에서는 이 성향이 특히 위험하게 작동합니다.' },
+      rules: [
+        '월 단위로 수익의 일부를 계좌 밖으로 분리한다',
+        '1회 손실 한도를 계좌의 몇 퍼센트로 명문화한다',
+        '레버리지 배수를 고정하고 상황에 따라 바꾸지 않는다',
+        '누적 손익이 아니라 최대 낙폭을 기준으로 성과를 본다'
+      ]
+    },
+    3: {
+      name: '규율형',
+      lead: '원칙과 절차를 중요하게 여기는 유형입니다. 정해진 규칙이 있으면 잘 지키고, 무리한 도박을 하지 않습니다.',
+      good: { t: '규율을 지킨다', d: '손절을 정해두면 실제로 지키는 편입니다. 대부분의 투자자가 실패하는 지점에서 무너지지 않는 것이 가장 큰 자산입니다.' },
+      risk: { t: '과도한 회피와 경직', d: '확신이 설 때까지 기다리다 기회를 놓치거나, 한 번 정한 규칙이 시장 상황과 맞지 않는데도 고수하는 경향이 있습니다. 손절 후 재진입을 지나치게 꺼리는 것도 이 유형의 특징입니다.' },
+      rules: [
+        '규칙 자체를 분기마다 한 번 점검하고 필요하면 수정',
+        '손절 후 재진입 조건을 미리 문서화해 둔다',
+        '놓친 기회도 기록한다. 회피 비용을 눈으로 본다',
+        '기다림이 근거 있는 판단인지 두려움인지 매번 구분'
+      ]
+    },
+    4: {
+      name: '분석형',
+      lead: '깊이 파고들어 이해한 뒤에 움직이는 유형입니다. 남들이 대충 넘기는 부분까지 들여다봅니다.',
+      good: { t: '준비가 깊다', d: '충분히 조사하고 들어가기 때문에 근거 없는 매매가 적습니다. 시장 구조를 이해하려는 태도가 장기적으로 유리하게 작용합니다.' },
+      risk: { t: '판단 지연', d: '분석이 끝나지 않아 진입 시점을 놓치거나, 이미 들어간 뒤에도 계속 재분석하며 포지션을 흔드는 경향이 있습니다. 정보를 더 모으는 것이 확신을 주지 못할 때가 많습니다.' },
+      rules: [
+        '진입 조건을 사전에 확정하고, 충족되면 기계적으로 실행',
+        '진입 후에는 정해둔 시점까지 재분석하지 않는다',
+        '자료 수집 시간에 상한을 둔다',
+        '분석량과 수익률이 비례하는지 기록으로 확인'
+      ]
+    }
+  };
+
+  var LOW_NOTE = {
+    0: '주관을 밀어붙이는 힘이 약한 편이라, 남의 의견이나 리딩에 휘둘리기 쉽습니다. 진입 근거가 자기 것인지 매번 확인하세요.',
+    1: '기회를 찾아내는 감각보다 주어진 것을 지키는 쪽에 가깝습니다. 진입 아이디어가 부족하다고 무리하게 만들어내지 마세요.',
+    2: '수익을 좇는 동기 자체가 약한 편이라, 오히려 손실 회피가 과해질 수 있습니다. 기회비용도 비용임을 기억하세요.',
+    3: '스스로를 제어하는 장치가 약합니다. 규칙을 머릿속이 아니라 반드시 글로 적어 두어야 작동합니다.',
+    4: '충분히 검토하지 않고 움직이는 경향이 있습니다. 진입 전 최소한의 확인 절차를 만들어 두세요.'
+  };
+
+  /* ===================== 렌더 ===================== */
+  var form = { y: '', m: '', d: '', h: '', mi: '', sex: 'm', tst: false };
+  var result = null, err = '';
+
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  function pillarHtml(cap, p, dayGan, isSelf) {
+    var gEl = GAN_EL[p.g], jEl = GAN_EL[JI_MAIN[p.j]];
+    var god = isSelf ? '일간' : GOD_NAME[tenGod(dayGan, p.g)];
+    return '<div class="pil' + (isSelf ? ' self' : '') + '">' +
+      '<div class="cap">' + cap + '</div>' +
+      '<div class="box">' +
+        '<span class="ch han ' + EL_CLASS[gEl] + '">' + GAN_H[p.g] + '</span>' +
+        '<span class="ch han ' + EL_CLASS[jEl] + '">' + JI_H[p.j] + '</span>' +
+        '<div class="kr">' + GAN[p.g] + JI[p.j] + '</div>' +
+        '<div class="god">' + god + '</div>' +
+      '</div></div>';
+  }
+
+  function render() {
+    var h = '';
+    h += '<header class="top">' +
+      '<div class="mark">投資 氣質</div>' +
+      '<h1>투자 기질 사주 분석</h1>' +
+      '<p>사주로 본 나의 투자 성향과 취약점</p></header>';
+
+    if (!result) {
+      h += '<div class="card">';
+      h += '<h2>생년월일시</h2>';
+      h += '<div class="field"><label>생년월일 · 양력</label><div class="row3">' +
+        '<input type="number" id="i-y" inputmode="numeric" placeholder="1983" value="' + esc(form.y) + '">' +
+        '<input type="number" id="i-m" inputmode="numeric" placeholder="월" value="' + esc(form.m) + '">' +
+        '<input type="number" id="i-d" inputmode="numeric" placeholder="일" value="' + esc(form.d) + '">' +
+        '</div></div>';
+      h += '<div class="field"><label>태어난 시각 · 24시간</label><div class="row">' +
+        '<input type="number" id="i-h" inputmode="numeric" placeholder="시 (0~23)" value="' + esc(form.h) + '">' +
+        '<input type="number" id="i-mi" inputmode="numeric" placeholder="분" value="' + esc(form.mi) + '">' +
+        '</div></div>';
+      h += '<div class="field"><label>성별</label><div class="seg">' +
+        '<button type="button" data-sex="m" class="' + (form.sex === 'm' ? 'on' : '') + '">남성</button>' +
+        '<button type="button" data-sex="f" class="' + (form.sex === 'f' ? 'on' : '') + '">여성</button>' +
+        '</div></div>';
+      h += '<div class="field"><label>시간 기준</label><select id="i-tst">' +
+        '<option value="0"' + (!form.tst ? ' selected' : '') + '>한국 표준시 그대로</option>' +
+        '<option value="1"' + (form.tst ? ' selected' : '') + '>진태양시 보정 (-30분)</option>' +
+        '</select></div>';
+      h += '<button class="go" id="i-go">분석하기</button>';
+      if (err) h += '<div class="err">' + esc(err) + '</div>';
+      h += '</div>';
+
+      h += '<div class="note"><b>이 도구에 대하여</b>' +
+        '사주로 <b style="display:inline">시세나 수익을 예측하지 않습니다.</b> ' +
+        '어떤 종목을 언제 사고팔지, 얼마를 걸지는 알려주지 않으며, 그런 용도로 만들어지지 않았습니다. ' +
+        '이 분석이 다루는 것은 시장이 아니라 <b style="display:inline">투자하는 사람 자신</b>입니다 — ' +
+        '어떤 상황에서 조급해지는지, 어떤 실수를 반복하기 쉬운지, 그래서 어떤 규칙을 미리 정해둬야 하는지. ' +
+        '명리학은 과학적으로 검증된 체계가 아니며, 여기 나오는 기질 해석도 자신을 돌아보는 참고 자료일 뿐 ' +
+        '투자 판단의 근거로 삼을 것은 아닙니다.</div>';
+
+      h += '<p class="foot">입력한 생년월일은 어디에도 저장되거나 전송되지 않습니다.<br>모든 계산은 이 기기 안에서만 이루어집니다.</p>';
+      app.innerHTML = h;
+      bind();
+      return;
+    }
+
+    /* ---- 결과 ---- */
+    var s = result.saju, a = result.an, P = PROFILE[a.top];
+    var dayEl = GAN_EL[s.day.g];
+
+    h += '<div class="card"><h2>사주 원국</h2>';
+    h += '<div class="pillars">' +
+      pillarHtml('시주', s.hour, s.day.g, false) +
+      pillarHtml('일주', s.day, s.day.g, true) +
+      pillarHtml('월주', s.month, s.day.g, false) +
+      pillarHtml('년주', s.year, s.day.g, false) +
+      '</div>';
+    h += '<p style="font-size:12.5px;color:var(--ink-dim);margin:16px 0 0;line-height:1.65">' +
+      '나를 나타내는 글자는 일간 <b class="' + EL_CLASS[dayEl] + '">' + GAN_H[s.day.g] + ' ' + GAN[s.day.g] + '</b>' +
+      ' — ' + EL_NAME[dayEl] + '(' + ['木','火','土','金','水'][dayEl] + ')입니다. ' +
+      '나머지 일곱 글자가 이 글자와 어떤 관계를 맺는지가 기질을 만듭니다.</p>';
+    h += '</div>';
+
+    h += '<div class="card"><h2>오행 분포</h2>';
+    var mx = Math.max.apply(null, a.el) || 1;
+    for (var i = 0; i < 5; i++) {
+      h += '<div class="el"><div class="nm ' + EL_CLASS[i] + '">' + EL_NAME[i] + '</div>' +
+        '<div class="tr"><div class="fl" style="width:' + (a.el[i] / mx * 100) + '%;background:var(' + EL_VAR[i] + ')"></div></div>' +
+        '<div class="vl num">' + a.el[i] + '</div></div>';
+    }
+    h += '</div>';
+
+    h += '<div class="card"><h2>기질 구성</h2>';
+    var mx2 = Math.max.apply(null, a.cat) || 1;
+    for (var c = 0; c < 5; c++) {
+      var isTop = c === a.top;
+      h += '<div class="el"><div class="nm"' + (isTop ? ' style="color:var(--gold)"' : '') + '>' + CAT_NAME[c] + '</div>' +
+        '<div class="tr"><div class="fl" style="width:' + (a.cat[c] / mx2 * 100) + '%;background:' + (isTop ? 'var(--gold)' : 'var(--ink-faint)') + '"></div></div>' +
+        '<div class="vl num">' + a.cat[c] + '%</div></div>';
+    }
+    h += '</div>';
+
+    h += '<div class="card">';
+    h += '<h2>투자 기질 · ' + P.name + '</h2>';
+    h += '<p class="lead">' + P.lead + '</p>';
+    h += '<div class="trait"><h3>강점 — ' + P.good.t + '</h3><p>' + P.good.d + '</p></div>';
+    h += '<div class="trait risk"><h3>취약점 — ' + P.risk.t + '</h3><p>' + P.risk.d + '</p></div>';
+    h += '<div class="trait"><h3>가장 약한 축 — ' + CAT_NAME[a.low] + '</h3><p>' + LOW_NOTE[a.low] + '</p></div>';
+    h += '</div>';
+
+    h += '<div class="card"><h2>권장 규칙</h2>';
+    P.rules.forEach(function (r, i) {
+      h += '<div class="rule"><div class="n num">' + (i + 1) + '</div><p>' + r + '</p></div>';
+    });
+    h += '<p style="font-size:12px;color:var(--ink-faint);margin:14px 0 0;line-height:1.65">' +
+      '이 규칙들은 위 취약점에서 나온 것입니다. 매매일지에 옮겨 적고, 지켰는지 매번 체크하면 ' +
+      '규칙이 실제로 수익에 영향을 주는지 몇 달 안에 데이터로 확인됩니다.</p>';
+    h += '</div>';
+
+    h += '<div class="note"><b>반드시 읽어주세요</b>' +
+      '이 결과는 시세 예측이 아니며, 수익을 보장하거나 특정 매매를 권하지 않습니다. ' +
+      '명리학은 과학적으로 검증된 체계가 아니고, 같은 사주라도 해석은 갈립니다. ' +
+      '기질 해석이 자신과 맞지 않는다고 느껴지면 그 감각이 맞을 가능성이 높습니다. ' +
+      '투자 손익의 책임은 전적으로 본인에게 있습니다.</div>';
+
+    h += '<button class="ghost" id="i-back">다시 입력하기</button>';
+    h += '<p class="foot">입력값은 저장되지 않습니다. 화면을 닫으면 사라집니다.</p>';
+
+    app.innerHTML = h;
+    bind();
+  }
+
+  function bind() {
+    var g = function (id) { return document.getElementById(id); };
+    ['y','m','d','h','mi'].forEach(function (k) {
+      var el = g('i-' + k);
+      if (el) el.oninput = function () { form[k] = this.value; };
+    });
+    document.querySelectorAll('[data-sex]').forEach(function (b) {
+      b.onclick = function () { form.sex = this.dataset.sex; render(); };
+    });
+    var tst = g('i-tst');
+    if (tst) tst.onchange = function () { form.tst = this.value === '1'; };
+
+    var go = g('i-go');
+    if (go) go.onclick = function () {
+      var y = parseInt(form.y, 10), m = parseInt(form.m, 10), d = parseInt(form.d, 10);
+      var hh = parseInt(form.h, 10), mi = parseInt(form.mi, 10) || 0;
+      err = '';
+      if (!y || y < 1900 || y > 2100) err = '연도를 1900~2100 사이로 입력해주세요.';
+      else if (!m || m < 1 || m > 12) err = '월을 1~12 사이로 입력해주세요.';
+      else if (!d || d < 1 || d > 31) err = '일을 1~31 사이로 입력해주세요.';
+      else if (isNaN(hh) || hh < 0 || hh > 23) err = '시각을 0~23 사이로 입력해주세요.';
+      else if (mi < 0 || mi > 59) err = '분을 0~59 사이로 입력해주세요.';
+      if (err) { render(); return; }
+
+      var saju = calc(y, m, d, hh, mi, form.tst ? -30 : 0);
+      result = { saju: saju, an: analyze(saju) };
+      render();
+      window.scrollTo(0, 0);
+    };
+
+    var back = g('i-back');
+    if (back) back.onclick = function () { result = null; err = ''; render(); window.scrollTo(0, 0); };
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
